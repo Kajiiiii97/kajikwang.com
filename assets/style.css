@@ -25,6 +25,9 @@ a:hover{color:var(--accent-ink)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .sq{width:11px;height:11px;background:var(--accent);display:inline-block}
 .brand .cat{height:17px;width:auto;flex:none;color:var(--accent);overflow:visible}
+/* the header stays at the top on every page; its frosted bar runs the full width of the window */
+body:not(.home2):not(.pg2) .top{position:sticky;top:0;z-index:30;background:rgba(244,241,234,.9);box-shadow:0 0 0 100vmax rgba(244,241,234,.9);clip-path:inset(0 -100vmax);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom-color:transparent;transition:border-color .6s cubic-bezier(.22,.61,.36,1)}
+body.scrolled:not(.home2):not(.pg2) .top{border-bottom-color:var(--rule)}
 .top nav{display:flex;gap:32px;flex-wrap:wrap}
 .top nav a{text-decoration:none}
 .top nav a.on{color:var(--accent-ink)}
@@ -84,7 +87,7 @@ a:hover{color:var(--accent-ink)}
 /* project page */
 .proj{padding-top:48px}
 .crumb{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;font-size:13px;margin:-35px 0 40px;pointer-events:none}
-.back{position:sticky;top:16px;z-index:10;display:inline-flex;align-items:center;font-size:13px;text-decoration:none;padding:7px 16px 7px 13px;border-radius:999px;background:rgba(244,241,234,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--rule);transition:background .5s cubic-bezier(.22,.61,.36,1),color .5s cubic-bezier(.22,.61,.36,1),border-color .5s cubic-bezier(.22,.61,.36,1)}
+.back{position:sticky;top:calc(var(--hh,82px) + 14px);z-index:10;display:inline-flex;align-items:center;font-size:13px;text-decoration:none;padding:7px 16px 7px 13px;border-radius:999px;background:rgba(244,241,234,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--rule);transition:background .5s cubic-bezier(.22,.61,.36,1),color .5s cubic-bezier(.22,.61,.36,1),border-color .5s cubic-bezier(.22,.61,.36,1)}
 .back:hover{background:var(--accent-ink);border-color:var(--accent-ink);color:#fff}
 .crumb a{text-decoration:none}
 .tag{display:inline-flex;align-items:center;gap:8px;color:var(--sub)}

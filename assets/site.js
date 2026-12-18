@@ -118,3 +118,16 @@
     if (at && /^p-[\w-]+$/.test(at)) b.href = b.href.split('#')[0] + '#' + at;
   } catch (e) {}
 })();
+
+// sticky header on project pages: note its height for the back pill, and show its line once scrolled
+(function () {
+  var b = document.body;
+  if (b.classList.contains('home2') || b.classList.contains('pg2')) return;
+  var top = document.querySelector('.top');
+  if (!top) return;
+  function measure() { document.documentElement.style.setProperty('--hh', top.getBoundingClientRect().height + 'px'); }
+  function flag() { b.classList.toggle('scrolled', window.scrollY > 20); }
+  measure(); flag();
+  window.addEventListener('resize', measure);
+  window.addEventListener('scroll', flag, { passive: true });
+})();
