@@ -196,7 +196,7 @@
   veil();
 
   // paging: on a big screen every scroll gesture glides exactly one screen, never stopping in between
-  var headH = 83, anim = null, lastT = -1e9, lastD = 0, held = false, settleT = null;
+  var headH = 83, anim = null, lastT = -1e9, lastD = 0, held = false, settleT = null, notches = 0, coverDir = 0;
   function measureHead() { var h = document.querySelector('.home2 > .wrap'); headH = h ? h.getBoundingClientRect().height : 83; root.style.setProperty('--hh', headH + 'px'); }
   measureHead();
   function stops() {
@@ -238,11 +238,19 @@
     if (Math.abs(dx) > Math.abs(dy)) return;
     var side = e.target.closest && e.target.closest('.side');
     if (side && side.scrollHeight > side.clientHeight + 2) return;
-    // the cover scrolls freely; paging only starts once you are in the projects
-    var first = stops()[1], y = window.scrollY;
-    if (!anim && ((dy > 0 && y < first - 2) || (dy < 0 && y <= first + 2))) { lastT = e.timeStamp; lastD = Math.abs(dy); return; }
-    e.preventDefault();
     var d = Math.abs(dy), now = e.timeStamp;
+    // the cover scrolls freely for a few notches, then glides the rest of the way so it never rests halfway
+    var first = stops()[1], y = window.scrollY;
+    if (!anim && y < first - 2) {
+      var dir = dy > 0 ? 1 : -1;
+      if (dir !== coverDir) { coverDir = dir; notches = 0; }
+      notches += e.deltaMode === 1 ? d / 3 : e.deltaMode === 2 ? 3 : d / 100;
+      lastT = now; lastD = d;
+      if (dir > 0 && (notches >= 3 || y > first * 0.4)) { e.preventDefault(); notches = 0; glide(first); }
+      else if (dir < 0 && y > first * 0.25) { e.preventDefault(); notches = 0; glide(0); }
+      return;
+    }
+    e.preventDefault();
     // a new gesture starts after a short pause, or when the push gets clearly stronger than the fading glide
     var fresh = now - lastT > 220 || (!anim && d > lastD * 1.6 && d > 12);
     lastT = now; lastD = d;
@@ -277,8 +285,8 @@
     settleT = setTimeout(function () {
       if (anim || held || !paging()) return;
       var s = stops(), cy = window.scrollY;
-      // resting on the cover is fine; only a half-arrived first project gets eased into place
-      if (cy < s[1] - 2) { if (!goingUp && cy > s[1] - window.innerHeight * 0.45) glide(s[1]); return; }
+      // resting near the top of the cover is fine; anything further along finishes the trip
+      if (cy < s[1] - 2) { if (cy > s[1] * 0.4) glide(goingUp ? 0 : s[1]); return; }
       var y = s[nearest(s)];
       if (Math.abs(y - cy) > 2) glide(y);
     }, 180);
@@ -286,6 +294,7 @@
   var prevY = window.scrollY, goingUp = false;
   window.addEventListener('scroll', function () {
     var y = window.scrollY; if (y !== prevY) goingUp = y < prevY; prevY = y;
+    if (y < 4) notches = 0;
     if (!anim) settle();
   }, { passive: true });
   window.addEventListener('resize', function () { measureHead(); settle(); });
